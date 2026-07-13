@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 1 Comprehensive Examination - House of J&S</title>
+    <style>
+        :root {
+            --primary: #214486; 
+            --primary-dark: #163265;
+            --secondary: #4a5568;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --bg: #e5ecf6;
+            --card-bg: #ffffff;
+            --border-color: #cbd5e1;
+            
+            /* ⚙️ LOGO SIZE CONTROLS */
+            --logo-size-lock: 110px;  
+            --logo-size-main: 140px;  
+        }
+
+        /* Prevent Text Selection and Tag Copying globally */
+        body {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            background-color: var(--bg);
+            color: #2d3748;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 🔒 SECURITY AUTHENTICATION GATE */
+        #examLockOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .lock-box {
+            background: #ffffff;
+            padding: 2.5rem 2.8rem;
+            border-radius: 18px;
+            box-shadow: 0 15px 35px rgba(50, 65, 90, 0.1);
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            border-top: 8px solid var(--primary);
+            box-sizing: border-box;
+        }
+
+        .lock-logo-container {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .lock-logo-container img {
+            max-height: var(--logo-size-lock);
+            width: auto;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .lock-center-title {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 5px 0 2px 0;
+        }
+
+        .lock-subtitle {
+            color: #627597;
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .lock-duration-tag {
+            display: inline-block;
+            background-color: #fffdec;
+            color: #b7791f;
+            border: 1px solid #fbd38d;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+        
+        .lock-field {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            margin-bottom: 1.1rem;
+        }
+        
+        .lock-field label { 
+            font-weight: 600; 
+            font-size: 0.9rem; 
+            color: #4a5c78; 
+            margin-bottom: 6px; 
+        }
+        
+        .lock-field input { 
+            padding: 0.8rem 1rem; 
+            border: 1.5px solid #e2e8f0; 
+            border-radius: 10px; 
+            font-size: 1rem; 
+            background-color: #f8fafc;
+            color: #334155;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        .btn-unlock {
+            background-color: var(--primary);
+            color: white; 
+            border: none; 
+            padding: 0.85rem 2rem;
+            font-size: 1.05rem; 
+            font-weight: 600; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            width: 100%;
+            margin-top: 0.8rem;
+        }
+        
+        .btn-unlock:hover { 
+            background-color: var(--primary-dark);
+        }
+
+        .lock-error { 
+            background-color: #fef2f2;
+            color: var(--error); 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+            margin-top: 12px; 
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #fca5a5;
+            display: none; 
+        }
+
+        /* Main Interface Header with Logo Placement */
+        .exam-header {
+            background-color: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-bottom: 4px solid var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            position: relative;
+        }
+
+        .exam-logo-container {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .exam-logo-container img {
+            max-height: var(--logo-size-main);
+            width: auto;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .exam-header h1 { margin: 5px 0 0 0; color: var(--primary); font-size: 1.8rem; }
+        .exam-header h2 { margin: 5px 0 0 0; font-size: 1.1rem; color: var(--secondary); }
+
+        /* Floating / Sticky Live Timer Styling */
+        .timer-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #1a202c;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 2px solid #e74c3c;
+        }
+        .timer-low {
+            animation: blinker 1s linear infinite;
+            background-color: #e74c3c !important;
+        }
+        @keyframes blinker {
+            50% { opacity: 0.6; }
+        }
+
+        .container { max-width: 900px; margin: 2rem auto; padding: 0 1.5rem; }
+        .instructions { background-color: #ebf8ff; border-left: 4px solid var(--primary); color: #2b6cb0; padding: 1.25rem; margin-bottom: 2rem; border-radius: 0 8px 8px 0; }
+
+        /* Word Bank Style Box */
+        .word-bank-box {
+            background-color: #f7fafc; border: 2px dashed var(--primary); padding: 1.25rem; margin-bottom: 1.5rem; border-radius: 8px; text-align: center;
+        }
+        .word-bank-title { font-weight: 700; color: var(--primary); margin-bottom: 10px; text-transform: uppercase; font-size: 0.9rem; }
+        .word-tag { display: inline-block; background: #fff; border: 1px solid #cbd5e0; padding: 4px 12px; margin: 5px; border-radius: 20px; font-weight: 600; color: var(--secondary); }
+
+        .section-title { background-color: var(--secondary); color: white; padding: 0.75rem 1.25rem; margin-top: 3rem; font-size: 1.1rem; font-weight: 600; text-transform: uppercase; border-radius: 6px; }
+
+        .question-block {
+            background: var(--card-bg); padding: 1.75rem; margin: 1.5rem 0; border-radius: 10px; border: 1px solid var(--border-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); position: relative;
+        }
+
+        .marks { float: right; font-weight: 600; color: #a0aec0; font-size: 0.85rem; background: #f7fafc; padding: 2px 8px; border-radius: 4px; }
+        .question-text { font-size: 1.05rem; font-weight: 600; margin-top: 0; margin-bottom: 1.25rem; color: #1a202c; }
+        
+        .option-label { display: flex; align-items: center; gap: 10px; margin: 0.5rem 0; cursor: pointer; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px; }
+        .option-label input { accent-color: var(--primary); }
+
+        textarea, select, input[type="text"] { width: 100%; padding: 0.75rem; margin-top: 0.5rem; border: 1.5px solid #cbd5e0; border-radius: 6px; box-sizing: border-box; font-size: 0.95rem; }
+        .inline-select { width: auto; display: inline-block; padding: 4px 10px; margin: 0 5px; border: 1.5px solid var(--primary); background-color: #fffdec; border-radius: 4px; font-weight: 600; color: var(--primary-dark); }
+
+        /* Matching Column layout */
+        .matching-container-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 1rem;
+        }
+        .match-column {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .match-row-item {
+            padding: 10px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .score-board { display: none; background: var(--card-bg); border: 2px solid var(--primary); padding: 2rem; border-radius: 12px; margin-bottom: 2.5rem; }
+        .result-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        .result-table td { padding: 8px 12px; border-bottom: 1px solid var(--border-color); }
+        .score-number { font-size: 3.5rem; font-weight: 800; color: var(--primary); text-align: center; margin: 1rem 0; }
+
+        .feedback { margin-top: 1rem; padding: 0.8rem; border-radius: 6px; display: none; font-weight: 500; font-size: 0.95rem; }
+        .feedback.correct { background-color: #c6f6d5; color: #1b4332; border-left: 4px solid var(--success); }
+        .feedback.incorrect { background-color: #fed7d7; color: #6a1b1b; border-left: 4px solid var(--error); }
+        .correct-answer-text { display: block; margin-top: 5px; font-weight: bold; color: #2e7d32; }
+
+        .submit-container { text-align: center; margin: 4rem 0; }
+        .btn-submit { background-color: var(--primary); color: white; border: none; padding: 1rem 3rem; font-size: 1.15rem; font-weight: 700; border-radius: 8px; cursor: pointer; }
+        .btn-submit:hover { background-color: var(--primary-dark); }
+    </style>
+</head>
+<body>
+
+    <div id="examLockOverlay">
+        <div class="lock-box">
+            <div class="lock-logo-container">
+                <img src="logo1.png" alt="House of J&S Logo">
+            </div>
+            <h1 class="lock-center-title">House of J&S</h1>
+            <div class="lock-subtitle">Computer Training Center Portal</div>
+            <div class="lock-duration-tag">⏱️ Exam Duration: 60 Minutes (1 Hour)</div>
+            
+            <div class="lock-field">
+                <label>Student Name</label>
+                <input type="text" id="studentName" placeholder="Enter Full Name" autocomplete="off">
+            </div>
+            <div class="lock-field">
+                <label>Candidate Center</label>
+                <input type="text" id="centerId" placeholder="e.g. Yangon Center" autocomplete="off">
+            </div>
+            <div class="lock-field">
+                <label>Candidate ID</label>
+                <input type="text" id="candidateId" placeholder="e.g. HJS-1092" autocomplete="off">
+            </div>
+            <div class="lock-field">
+                <label>Exam Password</label>
+                <input type="password" id="lockPass" placeholder="••••••••">
+            </div>
+            
+            <button class="btn-unlock" onclick="unlockExamPaper()">Authenticate & Start Exam</button>
+            <div id="lockErrorMsg" class="lock-error">🚫 Invalid Credentials or Password!</div>
+        </div>
+    </div>
+
+    <div id="liveTimerBadge" class="timer-badge" style="display: none;">
+        ⏱️ <span id="timeStringDisplay">01:00:00</span>
+    </div>
+
+    <div class="exam-header">
+        <div class="exam-logo-container">
+            <img src="logo1.png" alt="House of J&S Logo">
+        </div>
+        <h1>House of J&S Computer Training Center</h1>
+        <h2>Unit 1: Search and Sort Algorithms Comprehensive Examination</h2>
+    </div>
+
+    <div class="container">
+        <div class="instructions">
+            <strong>📋 High-Security Examination Instructions:</strong>
+            <ul>
+                <li>Total Marks: 80 Marks. **Duration: 60 Minutes.**</li>
+                <li><strong>⚠️ SECURITY LOCKDOWN ACTIVE:</strong> Do NOT change tabs, minimize the browser, or exit Fullscreen Mode. Doing so will trigger an <strong>immediate automatic submission</strong> with penalty.</li>
+                <li>Text selection, right-click, and copy-paste are strictly disabled. Tag extraction and viewing code are completely blocked.</li>
+            </ul>
+        </div>
+
+        <div id="scoreArea" class="score-board">
+            <h2 style="text-align: center; color: var(--primary); margin-top:0;">Official Performance Report</h2>
+            <table class="result-table">
+                <tr><td><strong>Candidate Name:</strong></td><td id="resName">-</td></tr>
+                <tr><td><strong>Center:</strong></td><td id="resCenter">-</td></tr>
+                <tr><td><strong>Candidate ID:</strong></td><td id="resID">-</td></tr>
+            </table>
+            <div class="score-number" id="totalScore">0 / 80</div>
+        </div>
+
+        <div class="section-title">Section A: Multiple Choice Questions (20 Marks)</div>
+        <div id="mcq-container"></div>
+
+        <div class="section-title">Section B: Fill in the Blanks (20 Marks)</div>
+        <div class="question-block" style="margin-bottom:0; border-bottom:0; border-radius:10px 10px 0 0;">
+            <div class="word-bank-box">
+                <div class="word-bank-title">💡 Answer Options Box (Word Bank)</div>
+                <div class="word-tag">Decomposition</div>
+                <div class="word-tag">Abstraction</div>
+                <div class="word-tag">divides</div>
+                <div class="word-tag">UNTIL</div>
+                <div class="word-tag">Linear</div>
+                <div class="word-tag">Logic</div>
+                <div class="word-tag">Syntax</div>
+                <div class="word-tag">Median</div>
+                <div class="word-tag">Sequential</div>
+                <div class="word-tag">algorithmic</div>
+            </div>
+            <p style="color: var(--secondary); font-size:0.9rem; font-style:italic; margin:0;">Choose the correct word matching the blank below using the dropdown box inside each sentence:</p>
+        </div>
+        <div id="blank-container" style="margin-top:0;"></div>
+
+        <div class="section-title">Section C: Matching Terminology (10 Marks)</div>
+        <div class="question-block">
+            <p class="question-text">Match each item from Column A (Term) with its correct definition from Column B by selecting the appropriate letter option:</p>
+            
+            <div class="matching-container-grid">
+                <div class="match-column">
+                    <h4 style="margin-top:0; color:var(--primary);">Column A (Terms)</h4>
+                    <div class="match-row-item">1. Bubble Sort <select id="match_0" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">2. Merge Sort <select id="match_1" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">3. Binary Search <select id="match_2" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">4. Index Position <select id="match_3" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">5. Brute Force <select id="match_4" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">6. Pass <select id="match_5" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">7. High-level language <select id="match_6" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">8. Sub-list <select id="match_7" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">9. Test Table <select id="match_8" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                    <div class="match-row-item">10. Subprogram <select id="match_9" style="width:70px; margin:0;"><option value="">?</option><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option><option value="H">H</option><option value="I">I</option><option value="J">J</option></select></div>
+                </div>
+                <div class="match-column">
+                    <h4 style="margin-top:0; color:var(--primary);">Column B (Definitions)</h4>
+                    <div style="font-size:0.9rem; line-height:1.4;">
+                        <strong>A:</strong> A straightforward method checking every single possibility systematically.<br><br>
+                        <strong>B:</strong> A structured layout containing test boundaries, inputs, and actual results.<br><br>
+                        <strong>C:</strong> A standalone section of code executing a specific task when called.<br><br>
+                        <strong>D:</strong> A dynamic sorting technique that repeatedly compares adjacent pairs.<br><br>
+                        <strong>E:</strong> A fractional split version of an original master array data sequence.<br><br>
+                        <strong>F:</strong> One complete cycle execution through an active dataset matrix.<br><br>
+                        <strong>G:</strong> Fast sorting system using a 'divide and conquer' splitting technique.<br><br>
+                        <strong>H:</strong> The absolute structural relative position address of an item, starting at 0.<br><br>
+                        <strong>I:</strong> A fast lookup algorithm requiring data arrays to be sorted beforehand.<br><br>
+                        <strong>J:</strong> Human-readable programming languages such as Python, Java, or C++.
+                    </div>
+                </div>
+            </div>
+            <div class="feedback" id="f_match"></div>
+        </div>
+
+        <div class="section-title">Section D: Short Answer Questions (20 Marks)</div>
+        <div id="short-container"></div>
+
+        <div class="section-title">Section E: Extended / Long Questions (10 Marks)</div>
+        <div id="long-container"></div>
+
+        <div class="submit-container">
+            <button class="btn-submit" onclick="checkFinalExam()">Submit Final Exam Paper</button>
+        </div>
+    </div>
+
+    <script>
+        let isExamActive = false;
+        let examTimerInstance = null;
+        let totalTimeSeconds = 60 * 60; // 60 Minutes in Seconds (3600s)
+
+        // Block Right-Click Context Menu
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Block Keyboard Shortcuts
+        document.addEventListener('keydown', event => {
+            if (event.ctrlKey && ['c', 'C', 'v', 'V', 'x', 'X', 'a', 'A', 'u', 'U'].includes(event.key)) {
+                event.preventDefault();
+            }
+            if (event.altKey || event.key === 'F12') {
+                event.preventDefault();
+                if (isExamActive) triggerCheatAutoSubmit();
+            }
+        });
+
+        // Trigger Auto-submission on Tab Switch
+        window.addEventListener('blur', () => { if (isExamActive) triggerCheatAutoSubmit(); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && isExamActive) triggerCheatAutoSubmit(); });
+        document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && isExamActive) triggerCheatAutoSubmit(); });
+
+        function triggerCheatAutoSubmit() {
+            isExamActive = false;
+            clearInterval(examTimerInstance);
+            alert("🔒 CHEATING WARNING: Violation detected! Your exam paper has been auto-submitted.");
+            checkFinalExam(); 
+        }
+
+        // Timer Execution Core Function
+        function startCountdownLogic() {
+            document.getElementById('liveTimerBadge').style.display = "flex";
+            examTimerInstance = setInterval(function() {
+                if (totalTimeSeconds <= 0) {
+                    clearInterval(examTimerInstance);
+                    isExamActive = false;
+                    alert("⏱️ TIME IS UP! Your exam 1 hour limit has reached. System is auto-submitting now.");
+                    checkFinalExam();
+                    return;
+                }
+                
+                totalTimeSeconds--;
+
+                let hrs = Math.floor(totalTimeSeconds / 3600);
+                let mins = Math.floor((totalTimeSeconds % 3600) / 60);
+                let secs = totalTimeSeconds % 60;
+
+                let formattedTime = 
+                    (hrs < 10 ? "0" + hrs : hrs) + ":" + 
+                    (mins < 10 ? "0" + mins : mins) + ":" + 
+                    (secs < 10 ? "0" + secs : secs);
+
+                let timerElement = document.getElementById('timeStringDisplay');
+                timerElement.innerText = formattedTime;
+
+                // Add visual alarm warning if less than 5 minutes remain
+                if (totalTimeSeconds < 300) {
+                    document.getElementById('liveTimerBadge').classList.add('timer-low');
+                }
+            }, 1000);
+        }
+
+        const mcqData = [
+            { q: "Which core computational thinking process involves splitting a large problem into small chunks?", o: ["Abstraction", "Decomposition", "Bubble sort", "Brute force"], a: "Decomposition" },
+            { q: "What does an abstraction process specifically filter out from a computing layout?", o: ["Unnecessary information", "Syntax characters", "Logic blocks", "Function keys"], a: "Unnecessary information" },
+            { q: "A Bubble Sort functions by evaluating and ordering which type of elements?", o: ["Adjacent pairs", "First and last items", "Random entries", "Splitted sub-lists"], a: "Adjacent pairs" },
+            { q: "What is a single complete sweep through an entire database during sorting called?", o: ["Pass", "Median", "Brute loop", "Index"], a: "Pass" },
+            { q: "Which sort algorithm continuously halves an array sequence into single units?", o: ["Bubble sort", "Merge sort", "Linear search", "Binary search"], a: "Merge sort" },
+            { q: "What condition must be met before executing a functional Binary Search?", o: ["List must be unsorted", "List must be pre-sorted", "Array must hold string texts only", "Index positions must start at 1"], a: "List must be pre-sorted" },
+            { q: "What is an alternative conceptual name for a Linear Search algorithm?", o: ["Sequential Search", "Binary Search", "Merge Sort", "Brute Force Process"], a: "Sequential Search" },
+            { q: "What error occurs when a script executes fully but outputs completely incorrect answers?", o: ["Syntax error", "Logic error", "System block", "Memory crash"], a: "Logic error" },
+            { q: "Breaking structured structural grammar rules of a programming language yields a:", o: ["Logic error", "Syntax error", "Runtime break", "Brute fault"], a: "Syntax error" },
+            { q: "What is the proper relational operator symbol checked for equivalence inside Python?", o: ["=", "==", "===", "=>"], a: "==" },
+            { q: "Which alternative instruction keyword represents OUTPUT within pseudocode structures?", o: ["INPUT", "PRINT", "SET", "REPEAT"], a: "PRINT" },
+            { q: "What is the absolute default base index address for array tracking lists?", o: ["0", "1", "-1", "null"], a: "0" },
+            { q: "An algorithm checking every potential possibility systematically until matching uses:", o: ["Divide and conquer", "Brute force", "Abstraction filter", "Subprogramming"], a: "Brute force" },
+            { q: "Python, Java, and C++ are classified under what language design type?", o: ["Machine level code", "Low-level structures", "High-level languages", "Pseudocode formats"], a: "High-level languages" },
+            { q: "Which character initializes inline programmer text notes/comments within a Python script?", o: ["//", "/*", "#", "--"], a: "#" },
+            { q: "What property defines a script that consumes vast levels of temporary computational storage?", o: ["Time intensive", "Memory intensive", "Syntax dry", "Brute layout"], a: "Memory intensive" },
+            { q: "The absolute centered element within a sorted query list is mathematically termed the:", o: ["Mean", "Median", "Mode", "Index"], a: "Median" },
+            { q: "What loose text-based layout helps programmers model logic before writing real code?", o: ["Flowchart", "Pseudocode", "Binary code", "Test Table"], a: "Pseudocode" },
+            { q: "What sheet captures testing indexes, sample inputs, expected results, and actual outcomes?", o: ["Test Table", "Data Matrix", "Logic Board", "Variable Bank"], a: "Test Table" },
+            { q: "What independent block of code executes an isolated function sequence when called?", o: ["Loop statement", "Subprogram / Function", "Operator assignment", "Brute sequence"], a: "Subprogram / Function" }
+        ];
+
+        const blankData = [
+            { pre: "", post: " involves splitting down a problem into smaller, simpler steps.", a: "Decomposition" },
+            { pre: "Removing unnecessary structural components and focusing on essentials is ", post: ".", a: "Abstraction" },
+            { pre: "A merge sort algorithm repeatedly ", post: " a sequence layout in half.", a: "divides" },
+            { pre: "A post-test iteration statement block runs via the keywords REPEAT ", post: ".", a: "UNTIL" },
+            { pre: "A ", post: " search executes step-by-step checks from the first index position onwards.", a: "Linear" },
+            { pre: "Setting a application calendar month parameter to 42 days produces a ", post: " error.", a: "Logic" },
+            { pre: "Writing an algebraic statement like 'choice = choice + 1' uses a ", post: " value tracking variable.", a: "counter" },
+            { pre: "Approaching real-world problems systematically like a computer scientist uses ", post: " thinking.", a: "algorithmic" },
+            { pre: "A huge platform data system contains over 100,000 values, making it a large ", post: " set.", a: "data" },
+            { pre: "Missing a necessary matching double quote boundary inside a PRINT statement triggers a ", post: " error.", a: "Syntax" }
+        ];
+
+        const wordBankOptions = ["Decomposition", "Abstraction", "divides", "UNTIL", "Linear", "Logic", "counter", "algorithmic", "data", "Syntax"];
+        const matchAnswersKey = ["D", "G", "I", "H", "A", "F", "J", "E", "B", "C"];
+
+        const shortAnswers = [
+            { q: "Describe the specific objective of evaluating the logical phrase 'IF n > n+1' inside a Bubble Sort.", k: ["compare", "adjacent", "larger", "swap", "order"] },
+            { q: "Why must a Bubble Sort run a final verification pass even if no swaps occur during that run?", k: ["check", "double", "confirm", "ensure", "sorted", "no swap"] },
+            { q: "State two examples of abstract parameters that can be safely ignored when planning a route map.", k: ["weather", "scenery", "passenger", "color", "train size"] },
+            { q: "Name two real-world professional careers requiring frequent implementation of computational thinking.", k: ["coder", "software", "engineer", "scientist", "programmer"] },
+            { q: "Identify a critical advantage that a Merge Sort maintains over a Bubble Sort variant.", k: ["efficient", "fast", "large", "scale", "divide"] },
+            { q: "Explain the main difference between a logic error and a syntax error.", k: ["run", "crash", "rule", "grammar", "output", "wrong"] },
+            { q: "What exact role do inline hashtag blocks '#' fulfill during standard runtime executions?", k: ["ignore", "comment", "note", "describe", "explain"] },
+            { q: "List two metrics by which a local system media library sorts song files.", k: ["alphabet", "name", "size", "date", "artist", "play"] },
+            { q: "What does it mean if a sorting algorithm is labeled as memory intensive?", k: ["ram", "storage", "space", "consume", "large"] },
+            { q: "State two mandatory column header variables used to structure an enterprise Test Table.", k: ["id", "input", "expected", "actual", "result"] }
+        ];
+
+        // Render MCQ
+        const mcqContainer = document.getElementById('mcq-container');
+        mcqData.forEach((item, index) => {
+            let html = `<div class="question-block">
+                <span class="marks">[1 Mark]</span>
+                <p class="question-text"><strong>Q${index+1}:</strong> ${item.q}</p>`;
+            item.o.forEach(opt => {
+                html += `<label class="option-label"><input type="radio" name="mcq_${index}" value="${opt}"> ${opt}</label>`;
+            });
+            html += `<div class="feedback" id="f_mcq_${index}"></div></div>`;
+            mcqContainer.innerHTML += html;
+        });
+
+        // Render Fill in the Blanks
+        const blankContainer = document.getElementById('blank-container');
+        blankData.forEach((item, index) => {
+            let selectHtml = `<select id="blank_${index}" class="inline-select"><option value="">-- Choose Word --</option>`;
+            wordBankOptions.forEach(opt => { selectHtml += `<option value="${opt}">${opt}</option>`; });
+            selectHtml += `</select>`;
+
+            blankContainer.innerHTML += `<div class="question-block" style="border-top:0; margin-top:0; border-radius:0; margin-bottom:0; border-bottom:1px solid #edf2f7;">
+                <span class="marks">[2 Marks]</span>
+                <p class="question-text" style="margin-bottom:0; font-weight:500;">
+                    <strong>Sentence ${index+1}:</strong> ${item.pre}${selectHtml}${item.post}
+                </p>
+                <div class="feedback" id="f_blank_${index}"></div>
+            </div>`;
+        });
+        blankContainer.lastElementChild.style.borderRadius = "0 0 10px 10px";
+        blankContainer.lastElementChild.style.marginBottom = "1.5rem";
+
+        // Render Short Answer
+        const shortContainer = document.getElementById('short-container');
+        shortAnswers.forEach((item, index) => {
+            shortContainer.innerHTML += `<div class="question-block">
+                <span class="marks">[2 Marks]</span>
+                <p class="question-text"><strong>Q${index+1}:</strong> ${item.q}</p>
+                <input type="text" id="short_${index}" placeholder="Type your conceptual analysis here..." autocomplete="off">
+                <div class="feedback" id="f_short_${index}"></div>
+            </div>`;
+        });
+
+        // Render Extended Scenario
+        const longContainer = document.getElementById('long-container');
+        longContainer.innerHTML = `
+            <div class="question-block">
+                <span class="marks">[5 Marks]</span>
+                <p class="question-text"><strong>Scenario Question 1:</strong> A cloud library system holds hundreds of thousands of files. Evaluate whether a Linear or Binary Search framework is more appropriate for sorting and retrieval, highlighting algorithmic complexity.</p>
+                <textarea id="long_0" rows="4" placeholder="Draft your detailed analytical essay response here..."></textarea>
+                <div class="feedback" id="f_long_0"></div>
+            </div>
+            <div class="question-block">
+                <span class="marks">[5 Marks]</span>
+                <p class="question-text"><strong>Scenario Question 2:</strong> Detail how the 'Divide and Conquer' method enables a Merge Sort framework to scale smoothly with large datasets compared to simple brute-force comparisons.</p>
+                <textarea id="long_1" rows="4" placeholder="Draft your detailed analytical essay response here..."></textarea>
+                <div class="feedback" id="f_long_1"></div>
+            </div>
+        `;
+
+        // Gate Management Function
+        function unlockExamPaper() {
+            let sName = document.getElementById('studentName').value.trim();
+            let cCenter = document.getElementById('centerId').value.trim();
+            let cId = document.getElementById('candidateId').value.trim();
+            let uPass = document.getElementById('lockPass').value.trim();
+            let errMsg = document.getElementById('lockErrorMsg');
+
+            if (!sName || !cCenter || !cId) {
+                alert("🚫 Core Student Profile details cannot be blank!");
+                return;
+            }
+
+            if (uPass === "@Jacobhsar2026") {
+                let elem = document.documentElement;
+                if (elem.requestFullscreen) { elem.requestFullscreen().catch(err => { console.log(err); }); }
+                document.getElementById('examLockOverlay').style.display = "none";
+                isExamActive = true; 
+                startCountdownLogic(); // Start 1 Hour Countdown Timer
+            } else {
+                errMsg.style.display = "block";
+            }
+        }
+
+        // Marking and Feedback Core Engine
+        function checkFinalExam() {
+            isExamActive = false;
+            clearInterval(examTimerInstance); // Clear time handler
+            document.getElementById('liveTimerBadge').style.display = "none";
+
+            if (document.fullscreenElement) { document.exitFullscreen().catch(err => console.log(err)); }
+
+            let score = 0;
+            let sName = document.getElementById('studentName').value.trim();
+            let cCenter = document.getElementById('centerId').value.trim();
+            let cId = document.getElementById('candidateId').value.trim();
+
+            // MCQ Evaluation
+            mcqData.forEach((item, index) => {
+                let r = document.querySelector(`input[name="mcq_${index}"]:checked`);
+                let f = document.getElementById(`f_mcq_${index}`);
+                f.style.display = "block";
+                let selected = r ? r.value : "Unanswered";
+
+                if (selected === item.a) {
+                    score += 1;
+                    f.className = "feedback correct";
+                    f.innerHTML = `✓ Correct! Answered: <strong>${selected}</strong> [+1 Mark]`;
+                } else {
+                    f.className = "feedback incorrect";
+                    f.innerHTML = `✗ Incorrect. Answered: <span style="text-decoration:line-through;">${selected}</span><br><span class="correct-answer-text">💡 Correct Choice: ${item.a}</span>`;
+                }
+            });
+
+            // Blank Box Evaluation
+            blankData.forEach((item, index) => {
+                let v = document.getElementById(`blank_${index}`).value;
+                let f = document.getElementById(`f_blank_${index}`);
+                f.style.display = "block";
+                let selected = v ? v : "Blank";
+
+                if (v === item.a) {
+                    score += 2;
+                    f.className = "feedback correct";
+                    f.innerHTML = `✓ Correct! Selected: <strong>${selected}</strong> [+2 Marks]`;
+                } else {
+                    f.className = "feedback incorrect";
+                    f.innerHTML = `✗ Wrong Option. Selected: <span style="text-decoration:line-through;">${selected}</span><br><span class="correct-answer-text">💡 Correct Word: ${item.a}</span>`;
+                }
+            });
+
+            // Matching Columns
+            let matchCorrect = 0;
+            for (let i = 0; i < 10; i++) {
+                let val = document.getElementById(`match_${i}`).value;
+                if (val === matchAnswersKey[i]) { matchCorrect++; }
+            }
+            score += matchCorrect;
+            let fMatch = document.getElementById('f_match');
+            fMatch.style.display = "block";
+            if (matchCorrect === 10) {
+                fMatch.className = "feedback correct";
+                fMatch.innerHTML = `✓ All 10 Terms Matched Perfectly! [+10 Marks]`;
+            } else {
+                fMatch.className = "feedback incorrect";
+                fMatch.innerHTML = `✗ Matching contains errors. You scored: <strong>${matchCorrect} / 10 Marks</strong>.<br><span class="correct-answer-text">💡 Correct Matrix Keys: 1-D, 2-G, 3-I, 4-H, 5-A, 6-F, 7-J, 8-E, 9-B, 10-C</span>`;
+            }
+
+            // Short Answer
+            shortAnswers.forEach((item, index) => {
+                let v = document.getElementById(`short_${index}`).value.toLowerCase().trim();
+                let f = document.getElementById(`f_short_${index}`);
+                f.style.display = "block";
+                let matched = item.k.some(key => v.includes(key));
+
+                if (matched && v !== "") {
+                    score += 2;
+                    f.className = "feedback correct";
+                    f.innerHTML = `✓ Key evaluation parameters satisfied. [+2 Marks]`;
+                } else {
+                    f.className = "feedback incorrect";
+                    f.innerHTML = `✗ Answer needs review. [0/2 Marks]<br><span class="correct-answer-text">📝 Core concepts expected: ${item.k.join(", ")}</span>`;
+                }
+            });
+
+            // Long Essay
+            let longKeys = [
+                ["binary", "linear", "complexity", "fast", "sorted"],
+                ["divide", "conquer", "scale", "efficient", "split"]
+            ];
+            for (let i = 0; i < 2; i++) {
+                let v = document.getElementById(`long_${i}`).value.toLowerCase().trim();
+                let f = document.getElementById(`f_long_${i}`);
+                f.style.display = "block";
+
+                if (v === "") {
+                    f.className = "feedback incorrect";
+                    f.innerHTML = `✗ No answer provided. [0/5 Marks]`;
+                } else {
+                    let matches = longKeys[i].filter(k => v.includes(k)).length;
+                    if (matches >= 2) {
+                        score += 5;
+                        f.className = "feedback correct";
+                        f.innerHTML = `✓ Excellent analytical structure. Target evaluation metrics met. [+5 Marks]`;
+                    } else {
+                        score += 2;
+                        f.className = "feedback incorrect";
+                        f.innerHTML = `⚠ Partial framework matching. Try incorporating terms like: ${longKeys[i].join(", ")} [2/5 Marks]`;
+                    }
+                }
+            }
+
+            // Display Results Summary
+            document.getElementById('resName').innerText = sName ? sName : "N/A";
+            document.getElementById('resCenter').innerText = cCenter ? cCenter : "N/A";
+            document.getElementById('resID').innerText = cId ? cId : "N/A";
+            document.getElementById('scoreArea').style.display = "block";
+            document.getElementById('totalScore').innerText = score + " / 80 Total Marks";
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
